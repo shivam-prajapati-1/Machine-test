@@ -1,0 +1,144 @@
+﻿@{
+    ViewData["Title"] = "Create Event";
+}
+
+<h2>Event Management</h2>
+
+<form method="post" asp-action="SaveEvent">
+
+   
+    <div>
+        <label>Event Name</label>
+        <input type="text" name="name" required />
+    </div>
+
+    <div>
+        <label>Event Description</label><br />
+        <textarea name="description" required></textarea>
+    </div>
+
+    <div>
+        <label>Start Date</label>
+        <input type="date" name="startDate" required />
+
+        <label style="margin-left:20px;">End Date</label>
+        <input type="date" name="endDate" required />
+    </div>
+
+    <div>
+        <label>Organizer</label>
+        <input type="text" name="organizer" required />
+    </div>
+
+    <br />
+
+   
+    <h3>Tickets</h3>
+    <button type="button" id="addTicket">Add new ticket</button>
+
+    <br /><br />
+
+    <table border="1" id="ticketTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Ticket No</th>
+                <th>Price</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <input type="hidden" name="ticketsJson" id="ticketsJson" />
+
+    <br />
+    <button type="submit" id="saveEvent">Save Event</button>
+
+</form>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+
+    let counter = 1;
+
+   
+    $("#addTicket").click(function () {
+        $("#ticketTable tbody").append(`
+            <tr>
+                <td>${counter}</td>
+                <td><input class="ticketNo" /></td>
+                <td><input class="price" type="number" /></td>
+                <td><button type="button" class="save">Save</button></td>
+            </tr>
+        `);
+        counter++;
+    });
+
+   
+    $(document).on("click", ".save", function () {
+        let row = $(this).closest("tr");
+
+        let t = row.find(".ticketNo").val().trim();
+        let p = row.find(".price").val().trim();
+
+        if (t === "" || p === "") {
+            alert("Please fill Ticket No and Price");
+            return;
+        }
+
+        row.html(`
+            <td>${row.index() + 1}</td>
+            <td>${t}</td>
+            <td>${p}</td>
+            <td>
+                <button type="button" class="edit">Edit</button>
+                <button type="button" class="delete">Delete</button>
+            </td>
+        `);
+    });
+
+   
+    $(document).on("click", ".delete", function () {
+        $(this).closest("tr").remove();
+    });
+
+    
+    $(document).on("click", ".edit", function () {
+        let row = $(this).closest("tr");
+
+        let t = row.find("td:eq(1)").text();
+        let p = row.find("td:eq(2)").text();
+
+        row.html(`
+            <td>${row.index() + 1}</td>
+            <td><input class="ticketNo" value="${t}" /></td>
+            <td><input class="price" type="number" value="${p}" /></td>
+            <td><button type="button" class="save">Save</button></td>
+        `);
+    });
+
+   
+    $("#saveEvent").click(function () {
+
+        let tickets = [];
+
+        $("#ticketTable tbody tr").each(function () {
+
+            let ticketNo = $(this).find("td:eq(1)").text().trim();
+            let price = $(this).find("td:eq(2)").text().trim();
+
+           
+            if (ticketNo === "" || price === "") return;
+
+            tickets.push({
+                TicketNo: ticketNo,
+                Price: parseFloat(price)
+            });
+        });
+
+        $("#ticketsJson").val(JSON.stringify(tickets));
+    });
+</script>
